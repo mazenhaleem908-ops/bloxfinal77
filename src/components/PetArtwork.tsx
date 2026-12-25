@@ -409,47 +409,30 @@ export const PetAttributeBadges: React.FC<{
 }> = ({ potion, neonType, size = 'xs', className = '' }) => {
   const hasFly = potion === 'Fly' || potion === 'Fly Ride';
   const hasRide = potion === 'Ride' || potion === 'Fly Ride';
-  const dim =
-    size === 'sm' ? 'w-7 h-7' : 'w-5 h-5 sm:w-6 sm:h-6';
-  const iconDim = size === 'sm' ? 'w-3.5 h-3.5' : 'w-3 h-3';
+  const dim = size === 'sm' ? 'w-7 h-7 text-sm' : 'w-5 h-5 sm:w-6 sm:h-6 text-[11px] sm:text-xs';
 
   if (!hasFly && !hasRide && neonType === 'Normal') return null;
 
+  // Adopt Me style letter badges: M (Mega Neon), N (Neon), F (Fly), R (Ride)
+  const badge = (letter: string, title: string, bg: string) => (
+    <span
+      key={letter}
+      title={title}
+      aria-label={title}
+      className={`${dim} ${bg} rounded-full text-white font-black leading-none flex items-center justify-center shadow-sm ring-2 ring-white select-none`}
+      style={{ textShadow: '0 1px 1px rgba(0,0,0,0.35)' }}
+    >
+      {letter}
+    </span>
+  );
+
   return (
     <div className={`flex items-center gap-1 ${className}`}>
-      {neonType === 'Mega Neon' && (
-        <span
-          title="Mega Neon"
-          className={`${dim} rounded-full bg-gradient-to-br from-yellow-400 via-sky-500 to-fuchsia-600 text-white flex items-center justify-center shadow-sm ring-2 ring-white`}
-        >
-          <AdoptAttributeIcon kind="mega" className={iconDim} />
-        </span>
-      )}
-      {neonType === 'Neon' && (
-        <span
-          title="Neon"
-          className={`${dim} rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm ring-2 ring-white`}
-        >
-          <AdoptAttributeIcon kind="neon" className={iconDim} />
-        </span>
-      )}
-      {hasFly && (
-        <span
-          title="Fly"
-          className={`${dim} rounded-full bg-sky-500 text-white flex items-center justify-center shadow-sm ring-2 ring-white`}
-        >
-          <AdoptAttributeIcon kind="fly" className={iconDim} />
-        </span>
-      )}
-      {hasRide && (
-        <span
-          title="Ride"
-          className={`${dim} rounded-full bg-pink-500 text-white flex items-center justify-center shadow-sm ring-2 ring-white`}
-        >
-          <AdoptAttributeIcon kind="ride" className={iconDim} />
-        </span>
-      )}
+      {neonType === 'Mega Neon' &&
+        badge('M', 'Mega Neon', 'bg-gradient-to-br from-yellow-400 via-fuchsia-500 to-violet-600')}
+      {neonType === 'Neon' && badge('N', 'Neon', 'bg-emerald-500')}
+      {hasFly && badge('F', 'Fly', 'bg-sky-500')}
+      {hasRide && badge('R', 'Ride', 'bg-pink-500')}
     </div>
   );
 };
-
