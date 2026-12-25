@@ -318,7 +318,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         <div className="min-h-screen flex flex-col bg-white text-slate-800">
           <Navbar
             currentPage={currentPage}
