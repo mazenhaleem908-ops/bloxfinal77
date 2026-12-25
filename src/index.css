@@ -137,7 +137,7 @@ main button:not(:disabled):active{scale:.95}
 @keyframes blx-flow{50%{background-position:100% 100%}}
 @keyframes blx-pulse{50%{scale:1.06}}
 
-header[data-blue]{background:linear-gradient(180deg,#4fb3ff,#3ba2f5)!important;border-color:#ffffff40!important;color:#fff;text-shadow:0 1px 1px rgba(10,60,120,.25)}
+header[data-blue]{background:linear-gradient(180deg,#0082fe,#0073fd)!important;border-color:#ffffff40!important;color:#fff;text-shadow:0 1px 1px rgba(10,60,120,.25)}
 header[data-blue] input{background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.45)!important}
 header[data-blue] input::placeholder{color:rgba(255,255,255,.85)!important}
 header[data-blue] nav [class*="text-slate-200"]{color:#fff!important}

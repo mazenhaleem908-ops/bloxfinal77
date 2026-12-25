@@ -554,7 +554,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-[#3ba2f5] border-t border-white/20 px-4 py-3 overflow-visible relative"
+            className="md:hidden bg-[#0073fd] border-t border-white/20 px-4 py-3 overflow-visible relative"
           >
             <form onSubmit={handleSearchSubmit} className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
