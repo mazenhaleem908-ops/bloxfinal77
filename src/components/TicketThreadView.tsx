@@ -173,7 +173,7 @@ export const TicketThreadView: React.FC<TicketThreadViewProps> = ({
       await sendTicketReply({
         ticket: { ...ticket, status: localStatus, priority: localPriority },
         senderId: user.uid,
-        senderName: profile.displayName || user.displayName || (isAdminMode ? 'Bloxistar Team' : 'Player'),
+        senderName: isAdminMode ? 'Admin' : profile.displayName || user.displayName || 'Player',
         senderRole: isAdminMode ? 'admin' : 'user',
         body: replyText,
         attachment: pendingAttachment,
@@ -290,8 +290,8 @@ export const TicketThreadView: React.FC<TicketThreadViewProps> = ({
       {/* Main Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Conversation Column */}
-        <div className="lg:col-span-8 rounded-3xl border border-slate-200 bg-white flex flex-col overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="lg:col-span-8 rounded-2xl sm:rounded-3xl border border-slate-200 bg-white flex flex-col overflow-hidden">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-100 bg-slate-50/50">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <span className="font-mono font-semibold text-[#2563eb]">{ticket.ticketNumber}</span>
               <span aria-hidden="true">·</span>
@@ -299,7 +299,7 @@ export const TicketThreadView: React.FC<TicketThreadViewProps> = ({
               <span aria-hidden="true">·</span>
               <span>Opened {formatShortDate(ticket.createdAt)}</span>
             </div>
-            <h2 className="font-display text-xl font-bold text-slate-900 mt-1">{ticket.subject}</h2>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 mt-1 break-words">{ticket.subject}</h2>
             <p className="text-xs text-slate-600 mt-0.5">
               {ticket.ownerName}
               {ticket.robloxUsername ? ` · Roblox: ${ticket.robloxUsername}` : ''}
@@ -308,7 +308,7 @@ export const TicketThreadView: React.FC<TicketThreadViewProps> = ({
           </div>
 
           {/* Messages Feed */}
-          <div className="flex-1 p-5 sm:p-6 space-y-4 max-h-[520px] min-h-[300px] overflow-y-auto bg-white">
+          <div className="flex-1 p-3 sm:p-6 space-y-4 max-h-[60svh] sm:max-h-[520px] min-h-[260px] sm:min-h-[300px] overflow-y-auto bg-white">
             {loading ? (
               <div className="space-y-3 py-6">
                 <div className="h-14 w-2/3 rounded-2xl bg-slate-100 animate-pulse" />
@@ -334,7 +334,7 @@ export const TicketThreadView: React.FC<TicketThreadViewProps> = ({
                         <UserIcon className="w-3 h-3 text-slate-400" />
                       )}
                       <span className="font-semibold text-slate-700">
-                        {msg.senderName} {isAdminMsg ? '(Bloxistar Team)' : ''}
+                        {isAdminMsg ? 'Admin' : msg.senderName}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{formatTime(msg.createdAt)}</span>

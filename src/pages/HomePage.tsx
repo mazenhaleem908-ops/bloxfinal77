@@ -44,7 +44,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="bg-gradient-to-b from-blue-50 to-white min-h-[calc(100svh-64px)] lg:min-h-svh flex items-center">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-20 lg:pt-28 pb-6 grid gap-6 lg:grid-cols-2 items-center">
           <div className="blx-hero-text space-y-8 text-center lg:text-start">
-            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold text-slate-900 leading-[1.08]">
+            <h1 className="text-5xl sm:text-6xl xl:text-7xl font-bold text-slate-900 leading-[1.05] tracking-tight" style={{ fontFamily: "'Fredoka', 'Inter', system-ui, sans-serif" }}>
               Sell your Adopt Me pets
             </h1>
             <a href="https://www.trustpilot.com/review/bloxistar.com" target="_blank" rel="noopener noreferrer"
@@ -85,7 +85,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <h2 className="text-2xl font-bold text-slate-900 mb-6">How to sell</h2>
         <ol className="space-y-5">
           {HOW_STEPS.map((step, i) => (
-            <li key={step.num} className="blx-reveal flex gap-4">
+            <li key={step.num} className="flex gap-4">
               <span className="text-lg font-bold text-[#2563eb]">{i + 1}.</span>
               <div>
                 <h3 className="font-semibold text-slate-900">{step.title}</h3>
@@ -96,7 +96,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </ol>
       </section>
 
-      <section className="blx-reveal max-w-3xl mx-auto px-4 sm:px-6 pb-16">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-16">
         <h2 className="text-2xl font-bold text-slate-900 mb-4">Questions</h2>
         <div className="divide-y divide-slate-200 border-y border-slate-200">
           {FAQ_ITEMS.map((faq, idx) => (
@@ -112,7 +112,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
       </section>
-      <section className="blx-reveal max-w-3xl mx-auto px-4 sm:px-6 pb-16 text-center">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-16 text-center">
         <h2 className="text-3xl font-extrabold text-slate-900">Ready to sell your pets?</h2>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
           <button type="button" aria-label="Click here" onClick={() => onNavigate('sell')} className="block">

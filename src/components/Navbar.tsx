@@ -554,7 +554,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-[#101f36] border-t border-white/10 px-4 py-3 overflow-visible relative"
+            className="md:hidden bg-[#3ba2f5] border-t border-white/20 px-4 py-3 overflow-visible relative"
           >
             <form onSubmit={handleSearchSubmit} className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -568,7 +568,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setSearchFocused(true);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full rounded-full bg-[#15243d] border border-white/15 pl-10 pr-9 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-yellow-400"
+                className="w-full rounded-full bg-white/20 border border-white/40 pl-10 pr-9 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-yellow-400"
               />
               {query && (
                 <button

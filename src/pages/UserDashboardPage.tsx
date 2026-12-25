@@ -196,17 +196,17 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900 break-words">
             Welcome back, {profile.displayName}
           </h1>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('sell')}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           New Pet Submission
@@ -214,9 +214,9 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
       </div>
 
       {/* Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
         {/* Sidebar Navigation */}
-        <aside className="lg:col-span-3 flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+        <aside className="lg:col-span-3 flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -263,20 +263,20 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
             />
           ) : activeTab === 'overview' ? (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="rounded-3xl border border-slate-100 bg-[#eff6ff]/60 p-6">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                <div className="rounded-2xl sm:rounded-3xl border border-slate-100 bg-[#eff6ff]/60 p-3 sm:p-6">
                   <p className="text-xs font-semibold text-slate-600">Total Requests</p>
                   <p className="font-display text-3xl font-bold text-slate-900 mt-1 tabular-nums">
                     {submissions.length}
                   </p>
                 </div>
-                <div className="rounded-3xl border border-slate-100 bg-[#eff6ff]/70 p-6">
+                <div className="rounded-2xl sm:rounded-3xl border border-slate-100 bg-[#eff6ff]/70 p-3 sm:p-6">
                   <p className="text-xs font-semibold text-slate-600">Open Tickets</p>
                   <p className="font-display text-3xl font-bold text-slate-900 mt-1 tabular-nums">
                     {openTicketCount}
                   </p>
                 </div>
-                <div className="rounded-3xl border border-slate-100 bg-[#fefce8]/70 p-6">
+                <div className="rounded-2xl sm:rounded-3xl border border-slate-100 bg-[#fefce8]/70 p-3 sm:p-6">
                   <p className="text-xs font-semibold text-slate-600">Submitted Pets</p>
                   <p className="font-display text-3xl font-bold text-slate-900 mt-1 tabular-nums">
                     {totalSubmittedPets}
@@ -284,7 +284,7 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
+              <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-xl font-bold text-slate-900">Recent Requests</h2>
                   <button
@@ -344,7 +344,7 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
             </div>
           ) : activeTab === 'requests' ? (
             <div className="rounded-3xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-6 py-5 border-b border-slate-100">
+              <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100">
                 <h2 className="font-display text-xl font-bold text-slate-900">My Requests</h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Every pet submission linked to its private support ticket.
@@ -367,7 +367,35 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
                   </button>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                <ul className="md:hidden divide-y divide-slate-100">
+                  {submissions.map((sub) => (
+                    <li key={sub.id} className="px-4 py-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-sm font-semibold text-slate-900 tabular-nums break-all">{sub.requestNumber}</p>
+                          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                            {formatShortDate(sub.createdAt)} · {sub.totalPets} pets · {formatRelativeOrDate(sub.updatedAt)}
+                          </p>
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border whitespace-nowrap shrink-0 ${statusColorClasses(sub.status)}`}>
+                          {sub.status}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onTabChange('tickets');
+                          onSelectTicketId(sub.ticketId);
+                        }}
+                        className="w-full rounded-lg border border-blue-200 bg-blue-50/50 px-3.5 py-2 text-xs font-semibold text-[#2563eb] hover:bg-[#2563eb] hover:text-white transition-colors"
+                      >
+                        Open Request
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 text-xs font-semibold text-slate-500 border-b border-slate-100">
                       <tr>
@@ -416,6 +444,7 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </div>
           ) : activeTab === 'tickets' ? (
@@ -452,7 +481,7 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
                       key={t.id}
                       type="button"
                       onClick={() => onSelectTicketId(t.id)}
-                      className="w-full text-left rounded-3xl border border-slate-200 bg-white p-5 hover:border-[#2563eb] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="w-full text-left rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 hover:border-[#2563eb] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
@@ -467,12 +496,12 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({
                             </span>
                           )}
                         </div>
-                        <p className="font-display text-lg font-semibold text-slate-900 truncate">
+                        <p className="font-display text-base sm:text-lg font-semibold text-slate-900 line-clamp-2 sm:truncate break-words">
                           {t.subject}
                         </p>
                         <p className="text-xs text-slate-500 truncate">{t.lastMessagePreview}</p>
                       </div>
-                      <span className={`px-3 py-1 rounded-lg text-xs font-semibold border whitespace-nowrap shrink-0 ${statusColorClasses(t.status)}`}>
+                      <span className={`self-start sm:self-auto px-3 py-1 rounded-lg text-xs font-semibold border whitespace-nowrap shrink-0 ${statusColorClasses(t.status)}`}>
                         {t.status}
                       </span>
                     </button>

@@ -98,15 +98,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
       </section>
 
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
-        {GUIDE_STEPS.map((step, i) => {
+        {GUIDE_STEPS.map((step) => {
           const Icon = step.icon;
           return (
             <motion.div
               key={step.number}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.3, delay: i * 0.04 }}
               className="rounded-3xl border border-slate-100 bg-white p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
             >
               <div className="md:col-span-3 flex md:flex-col items-center md:items-start gap-4">
