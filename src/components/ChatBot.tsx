@@ -28,6 +28,11 @@ export const ChatBot: React.FC<{ onNavigate: (page: AppPage) => void }> = ({ onN
   const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', text: 'Hi! 👋 How can I help?' }]);
   const end = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener('blx:open-chat', openChat);
+    return () => window.removeEventListener('blx:open-chat', openChat);
+  }, []);
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [msgs, busy, open]);
 
   const ask = async (raw: string) => {

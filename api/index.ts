@@ -49,7 +49,7 @@ Bloxistar &middot; Adopt Me pet support<br>We never ask for your Roblox password
 </body></html>`;
 }
 
-async function sendMail(to: string, subject: string, text: string): Promise<boolean> {
+async function sendMail(to: string, subject: string, text: string, replyTo?: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!key || !from) { console.error('Set RESEND_API_KEY and RESEND_FROM_EMAIL'); return false; }
@@ -58,7 +58,7 @@ async function sendMail(to: string, subject: string, text: string): Promise<bool
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: `Bloxistar <${from}>`, to: [to], subject, text: `${subject}\n\n${text}\n\n${site}`,
-      html: emailHtml(subject, text, site) }),
+      html: emailHtml(subject, text, site), ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
   if (!r.ok) console.error('Resend failed', r.status, await r.text());
   return r.ok;
@@ -164,6 +164,39 @@ function registerNotify(
       res.status(502).json({ reply: '' });
     }
   });
+
+  // General support message from the Support page (no pet submission needed).
+  const allowContact = createRateLimiter(5, 60 * 60 * 1000);
+  const TOPICS = ['Pet submission', 'Payment', 'Account', 'Bug or problem', 'Other'];
+  app.post('/api/contact', express.json({ limit: '8kb' }), async (req, res) => {
+    try {
+      const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+      const uid = token ? await verify(token) : null;
+      if (!uid) return void res.status(401).json({ ok: false, error: 'Please sign in first.' });
+      if (!allowContact(uid)) return void res.status(429).json({ ok: false, error: 'Too many messages. Please try again later.' });
+      const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()) as { email?: string; email_verified?: boolean; name?: string };
+      if (!claims.email || claims.email_verified !== true) return void res.status(403).json({ ok: false, error: 'Please verify your email first.' });
+      const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u0008\u000B-\u001F]/g, '').trim().slice(0, max);
+      const topic = TOPICS.includes(String(req.body?.topic)) ? String(req.body.topic) : 'Other';
+      const subject = clean(req.body?.subject, 120);
+      const message = clean(req.body?.message, 2000);
+      const roblox = clean(req.body?.robloxUsername, 40);
+      if (subject.length < 3 || message.length < 10) {
+        return void res.status(400).json({ ok: false, error: 'Please add a subject and a message of at least 10 characters.' });
+      }
+      const name = clean(claims.name, 80) || 'Player';
+      const ok = await sendMail(ADMIN, `Support: ${subject}`,
+        `From: ${name} <${claims.email}>\nTopic: ${topic}${roblox ? `\nRoblox: ${roblox}` : ''}\n\n${message}\n\nReply to this email to answer the customer.`,
+        claims.email);
+      if (!ok) return void res.status(502).json({ ok: false, error: 'We could not send your message. Please try again.' });
+      void sendMail(claims.email, 'We received your message', `Thanks ${name}! Our team got your message about "${subject}" and will reply to this email soon.`);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('contact error', err);
+      res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
+    }
+  });
+
 }
 
 // Public Firebase identifiers (same values as firebase-applet-config.json).
