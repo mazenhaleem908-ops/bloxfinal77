@@ -186,10 +186,22 @@ export default function App() {
       await signInWithPopup(auth, googleProvider);
       notify('success', 'Signed in to Bloxistar', 'Welcome back!');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (!msg.includes('popup-closed-by-user')) {
-        notify('error', 'Sign-in failed', 'Please allow the Google sign-in popup and try again.');
-      }
+      const code = (err as { code?: string })?.code || '';
+      console.error('Google sign-in failed:', code || err);
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      const host = window.location.hostname;
+      const reasons: Record<string, string> = {
+        'auth/unauthorized-domain': `This domain (${host}) is not allowed to sign in yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`,
+        'auth/popup-blocked': 'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.',
+        'auth/operation-not-allowed': 'Google sign-in is turned off for this site. Enable Google in Firebase Console → Authentication → Sign-in method.',
+        'auth/network-request-failed': 'Could not reach Google. Check your internet connection and try again.',
+        'auth/too-many-requests': 'Too many sign-in attempts. Please wait a few minutes and try again.',
+        'auth/user-disabled': 'This account has been disabled. Contact support for help.',
+        'auth/account-exists-with-different-credential': 'An account already exists with this email using a different sign-in method.',
+        'auth/invalid-api-key': 'The site\'s Firebase settings are invalid. Please contact support.',
+        'auth/internal-error': 'Google sign-in hit an internal error. Please try again.',
+      };
+      notify('error', 'Sign-in failed', reasons[code] || `Google sign-in did not complete${code ? ` (${code})` : ''}. Please try again.`);
     } finally {
       setAuthLoading(false);
     }

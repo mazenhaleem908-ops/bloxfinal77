@@ -265,7 +265,13 @@ registerNotify(app, FIREBASE_PROJECT_ID, firebaseConfig.firestoreDatabaseId || '
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
+  // Reports only whether settings exist, never their values.
+  res.json({
+    ok: true,
+    email: Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL),
+    uploads: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    chat: Boolean(process.env.GEMINI_API_KEY),
+  });
 });
 
 const allowUpload = createRateLimiter(20, 10 * 60 * 1000);
