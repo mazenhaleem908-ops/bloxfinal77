@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, Grid3X3, MessageSquareHeart, Send } from 'lucide-react';
 import { FAQ_ITEMS, HERO_BANNER_IMAGE } from '../data/petCatalog';
 import type { AppPage } from '../types';
+import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 
 interface HomePageProps {
   petCount: number;
@@ -111,6 +112,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           ))}
         </div>
+      </section>
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-16">
+        <BeforeAfterSlider />
       </section>
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-16 text-center">
         <h2 className="text-3xl font-extrabold text-slate-900">Ready to sell your pets?</h2>
