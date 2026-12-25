@@ -6,6 +6,7 @@ import { ChatBot } from './components/ChatBot';
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { MotionConfig } from 'framer-motion';
+import { useScrollReveal } from './hooks/useScrollReveal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -50,6 +51,7 @@ const RECENT_VIEWED_PREFIX = 'bloxistar_recent_viewed_';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>('home');
+  useScrollReveal(currentPage);
   const [prevPage, setPrevPage] = useState<AppPage>('home');
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('overview');
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
