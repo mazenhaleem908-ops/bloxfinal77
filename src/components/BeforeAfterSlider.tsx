@@ -16,7 +16,7 @@ export const BeforeAfterSlider: React.FC = () => {
   return (
     <div
       ref={box}
-      className="relative mx-auto w-full max-w-lg aspect-[576/661] overflow-hidden rounded-3xl shadow-xl select-none touch-pan-y cursor-ew-resize"
+      className="relative mx-auto w-full max-w-4xl aspect-[1180/660] overflow-hidden rounded-3xl shadow-xl select-none touch-pan-y cursor-ew-resize"
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
