@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  --color-blx-blue: #1d4ed8;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --color-blx-blue-bright: #2563eb;
+  --color-blx-blue-soft: #eff6ff;
+  --color-blx-yellow: #facc15;
+  --color-blx-yellow-deep: #eab308;
+  --color-blx-yellow-soft: #fefce8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Subtle blue dot pattern for Adopt Me trading grid feel */
+.blx-grid-surface {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Official white, blue, and yellow hero wash */
+.blx-pastel-wash {
+  background:
+    radial-gradient(ellipse 62% 55% at 84% 25%, rgba(219, 234, 254, 0.9), transparent 70%),
+    radial-gradient(ellipse 46% 45% at 14% 82%, rgba(254, 249, 195, 0.8), transparent 65%),
+    radial-gradient(ellipse 40% 38% at 72% 88%, rgba(224, 242, 254, 0.75), transparent 65%),
+    #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Calculator-style pet cards */
+.blx-tile { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px 16px; border-radius:20px; background:#fff; border:1px solid #e2e8f0; animation:blx-pop .42s cubic-bezier(.2,1.3,.4,1) backwards; transition:translate .2s, box-shadow .2s; }
+.blx-tile-art { background:transparent !important; transition:scale .25s cubic-bezier(.2,1.5,.4,1); }
+.blx-tile-name { color:#1d4ed8; font-weight:800; font-size:17px; line-height:1.15; text-align:center; min-height:2.3em; display:flex; align-items:center; }
+.blx-toggles { display:flex; gap:5px; padding:5px; border-radius:14px; background:#cbd5e1; }
+.blx-toggle { width:30px; height:30px; border-radius:9px; border:2px solid #94a3b8; background:#7c8aa0; color:#fff; font-weight:800; font-size:13px; transition:transform .15s, background .2s; }
+.blx-toggle:active { transform:scale(.82); }
+.blx-toggle[aria-pressed="true"] { animation:blx-bounce .35s; }
+.blx-qty { background:#fff; border:1px solid #e2e8f0; color:#1d4ed8; font-weight:800; border-radius:9px; padding:4px 12px; }
+.blx-select { width:100%; max-width:150px; padding:9px 0; border-radius:12px; background:#2563eb; color:#fff; font-weight:800; box-shadow:0 4px 0 #1e3a8a; transition:transform .1s, box-shadow .1s, filter .2s; }
+.blx-select:hover { filter:brightness(1.08); }
+.blx-select:active { transform:translateY(4px); box-shadow:0 0 0 #1e3a8a; }
+
+/* Motion */
+.blx-page { animation:blx-rise .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.blx-overlay { animation:blx-fade .2s backwards; }
+.blx-sheet { animation:blx-pop .35s cubic-bezier(.2,1.2,.4,1) backwards; }
+@keyframes blx-pop { from { opacity:0; transform:scale(.82) translateY(10px); } to { opacity:1; transform:none; } }
+@keyframes blx-rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+@keyframes blx-fade { from { opacity:0; } }
+@keyframes blx-bounce { 50% { transform:scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .blx-tile, .blx-page, .blx-sheet { animation-delay:0ms !important; } }
+@media (max-width:420px){.blx-tile{padding-inline:6px}.blx-toggles{gap:3px;padding:4px}.blx-toggle{width:26px;height:28px}}
+
+.blx-thumb { display:flex; align-items:center; justify-content:center; aspect-ratio:1; padding:6px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; transition:border-color .15s, transform .15s; }
+.blx-thumb:hover, .blx-thumb:focus-visible { border-color:#2563eb; transform:translateY(-3px); }
+.blx-thumb > div { background:transparent; }
+
+/* Hero */
+.blx-hero-text > * { animation:blx-rise .6s cubic-bezier(.2,.8,.2,1) backwards; }
+.blx-hero-text > :nth-child(2) { animation-delay:.1s; }
+.blx-hero-text > :nth-child(3) { animation-delay:.2s; }
+.blx-hero-art { animation:blx-pop .7s .1s cubic-bezier(.2,1.3,.4,1) backwards, blx-float 5s 1s ease-in-out infinite; }
+@keyframes blx-float { 50% { translate:0 -14px; } }
+
+/* Card grids, buttons, sections */
+.blx-cards > * { animation:blx-pop .45s cubic-bezier(.2,1.2,.4,1) backwards; transition:translate .2s; }
+.blx-cards > *:hover { translate:0 -4px; }
+.blx-cards > :nth-child(4n+2) { animation-delay:.06s; }
+.blx-cards > :nth-child(4n+3) { animation-delay:.12s; }
+.blx-cards > :nth-child(4n+4) { animation-delay:.18s; }
+.blx-thumb { animation:blx-pop .3s backwards; }
+main button { transition-property:color, background-color, border-color, transform, translate, scale, box-shadow; transition-duration:.18s; }
+main button:active { scale:.96; }
+@supports (animation-timeline: view()) {
+  .blx-reveal { animation:blx-rise linear both; animation-timeline:view(); animation-range:entry 0% entry 70%; }
+}
+
+/* Mobile bottom bar */
+.blx-tabbar button[aria-current="page"] svg { animation:blx-bounce .45s; }
+@media (max-width:1023px) {
+  body { padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .blx-hero-text > *, .blx-hero-art, .blx-cards > *, .blx-thumb { animation:none !important; } }
+
+/* White theme for the former navy areas */
+[data-light]{background:#fff!important;color:#0f172a!important;border-color:#e2e8f0!important}
+[data-light] [class*="bg-[#0"]{background:#fff!important;border-color:#e2e8f0!important}
+[data-light] [class*="bg-white/"]{background:#f1f5f9!important}
+[data-light] :is([class*="text-white"],[class*="text-blue-1"],[class*="text-blue-2"],[class*="text-slate-3"]):not([class*="bg-blue-"]):not([class*="bg-[#2"]):not([class*="bg-red-"]):not([class*="bg-rose-"]){color:#1e293b!important}
+[data-light] input{background:#f1f5f9!important;color:#0f172a!important;border:1px solid #e2e8f0!important}
+[data-light] input::placeholder{color:#64748b!important}
+[data-light] [class*="text-yellow-"]:not([class*="bg-yellow"]){color:#b45309!important}
+
+/* Extra motion */
+.blx-cta{background:linear-gradient(120deg,#1d4ed8,#3b82f6,#2563eb);background-size:220% 220%;animation:blx-flow 7s ease-in-out infinite}
+.blx-cta-btn{animation:blx-pulse 2s ease-in-out infinite}
+header nav button{transition:translate .2s}
+header nav button:hover{translate:0 -2px}
+main button,footer button{transition:scale .15s,translate .2s,background-color .2s,color .2s}
+main button:not(:disabled):active{scale:.95}
+.blx-grid-surface button{animation:blx-pop .4s backwards}
+.blx-grid-surface button:hover svg{rotate:90deg}
+.blx-grid-surface button svg{transition:rotate .25s}
+@keyframes blx-flow{50%{background-position:100% 100%}}
+@keyframes blx-pulse{50%{scale:1.06}}
+@media (prefers-reduced-motion:reduce){.blx-cta,.blx-cta-btn,.blx-grid-surface button{animation:none}}
+
+header[data-blue]{background:#06102b!important;border-color:#16244d!important;color:#fff}
+header[data-blue] [class*="bg-[#0"]{background:transparent!important;border-color:#ffffff26!important}
+.blx-bat{animation:blx-nudge 1.4s ease-in-out infinite}
+.blx-bubble{position:absolute;top:-14px;left:-6px;background:#06102b;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:99px;white-space:nowrap}
+.blx-wiggle{animation:blx-wiggle 3s ease-in-out infinite}
+.blx-chat{animation:blx-pop .3s cubic-bezier(.2,1.3,.4,1) backwards;transform-origin:bottom right}
+.blx-msg{animation:blx-rise .25s backwards}
+.blx-typing i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#64748b;animation:blx-dot 1s infinite}
+.blx-typing i:nth-child(2){animation-delay:.15s}.blx-typing i:nth-child(3){animation-delay:.3s}
+@keyframes blx-nudge{50%{translate:10px -6px;rotate:4deg}}
+@keyframes blx-wiggle{0%,80%,100%{rotate:0deg}85%{rotate:-12deg}90%{rotate:10deg}95%{rotate:-6deg}}
+@keyframes blx-dot{50%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.blx-bat,.blx-wiggle{animation:none}}
+header[data-blue] [class*="text-[#3b82f6]"]{color:#facc15!important}

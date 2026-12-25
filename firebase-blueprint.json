@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public-safe user profile and immutable role assignment",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "robloxUsername": { "type": "string", "maxLength": 40 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "bio": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "PrivateContact": {
+      "title": "PrivateContact",
+      "description": "Isolated PII contact preferences for a user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "notifyByEmail": { "type": "boolean" },
+        "notifyByTicket": { "type": "boolean" },
+        "preferredContact": { "type": "string", "enum": ["ticket", "email", "both"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "notifyByEmail", "notifyByTicket", "preferredContact", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership marker",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "PetCategory": {
+      "title": "PetCategory",
+      "description": "Category for Adopt Me pets",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "colorKey": { "type": "string", "enum": ["purple", "pink", "blue", "yellow", "mint"] },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "name", "colorKey", "sortOrder"]
+    },
+    "Pet": {
+      "title": "Pet",
+      "description": "Structured Adopt Me pet catalog item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rarity": { "type": "string", "enum": ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"] },
+        "categoryId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "svgKey": { "type": "string", "maxLength": 64 },
+        "accentColor": { "type": "string", "enum": ["purple", "pink", "blue", "yellow", "mint"] },
+        "availableAttributes": { "type": "array" },
+        "isPopular": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "rarity", "categoryId", "accentColor", "availableAttributes", "isPopular", "active", "createdAt", "updatedAt"]
+    },
+    "PetSubmission": {
+      "title": "PetSubmission",
+      "description": "Customer pet submission linked to a support ticket",
+      "type": "object",
+      "properties": {
+        "requestNumber": { "type": "string", "maxLength": 32, "pattern": "^BLX-[A-Z0-9]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "robloxUsername": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["New", "Under Review", "Waiting for Customer", "In Discussion", "Resolved", "Closed"] },
+        "totalPets": { "type": "number" },
+        "contactPreference": { "type": "string", "enum": ["ticket", "email", "both"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestNumber", "ownerId", "ownerName", "robloxUsername", "status", "totalPets", "contactPreference", "notes", "ticketId", "createdAt", "updatedAt"]
+    },
+    "SubmissionPet": {
+      "title": "SubmissionPet",
+      "description": "Individual pet configuration inside a submission",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "petId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "petName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rarity": { "type": "string", "enum": ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"] },
+        "categoryId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "svgKey": { "type": "string", "maxLength": 64 },
+        "accentColor": { "type": "string", "enum": ["purple", "pink", "blue", "yellow", "mint"] },
+        "potion": { "type": "string", "enum": ["Normal", "Fly", "Ride", "Fly Ride"] },
+        "neonType": { "type": "string", "enum": ["Normal", "Neon", "Mega Neon"] },
+        "age": { "type": "string", "enum": ["Newborn", "Junior", "Pre-Teen", "Teen", "Post-Teen", "Full Grown", "Reborn", "Twinkle", "Sparkle", "Flare", "Sunshine", "Luminous"] },
+        "slotIndex": { "type": "number" },
+        "pageIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "petId", "petName", "rarity", "categoryId", "accentColor", "potion", "neonType", "age", "slotIndex", "pageIndex", "createdAt"]
+    },
+    "SubmissionImage": {
+      "title": "SubmissionImage",
+      "description": "Uploaded screenshot metadata attached to a submission",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "mimeType": { "type": "string", "enum": ["image/png", "image/jpeg", "image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "url", "mimeType", "sizeBytes", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Two-way support ticket linked to a pet submission",
+      "type": "object",
+      "properties": {
+        "ticketNumber": { "type": "string", "maxLength": 32, "pattern": "^TKT-[A-Z0-9]+$" },
+        "submissionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestNumber": { "type": "string", "maxLength": 32, "pattern": "^BLX-[A-Z0-9]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "robloxUsername": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "status": { "type": "string", "enum": ["New", "Under Review", "Waiting for Customer", "In Discussion", "Resolved", "Closed"] },
+        "priority": { "type": "string", "enum": ["Low", "Normal", "High", "Urgent"] },
+        "assignedTo": { "type": "string", "maxLength": 80 },
+        "totalPets": { "type": "number" },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "lastMessageBy": { "type": "string", "enum": ["user", "admin"] },
+        "unreadByAdmin": { "type": "boolean" },
+        "unreadByUser": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketNumber", "submissionId", "requestNumber", "ownerId", "ownerName", "robloxUsername", "subject", "status", "priority", "assignedTo", "totalPets", "lastMessagePreview", "lastMessageBy", "unreadByAdmin", "unreadByUser", "createdAt", "updatedAt"]
+    },
+    "TicketMessage": {
+      "title": "TicketMessage",
+      "description": "Message inside a support ticket thread",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["user", "admin"] },
+        "body": { "type": "string", "maxLength": 2000 },
+        "attachmentUrl": { "type": "string", "maxLength": 300 },
+        "attachmentName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "senderId", "senderName", "senderRole", "body", "createdAt"]
+    },
+    "TicketAttachment": {
+      "title": "TicketAttachment",
+      "description": "Screenshot attachment metadata on a support ticket",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "mimeType": { "type": "string", "enum": ["image/png", "image/jpeg", "image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "ownerId", "uploadedBy", "fileName", "url", "mimeType", "sizeBytes", "createdAt"]
+    },
+    "AdminNote": {
+      "title": "AdminNote",
+      "description": "Private internal administrator note on a support ticket",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "authorId", "authorName", "content", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification record for a user",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["request_submitted", "admin_replied", "status_changed", "new_message", "info_requested", "ticket_resolved"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "referenceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "type", "title", "message", "isRead", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit log entry for admin overview",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "entityType": { "type": "string", "enum": ["submission", "ticket", "pet", "category", "profile"] },
+        "entityId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorName", "action", "entityType", "entityId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "User public-safe profiles"
+    },
+    "/profiles/{uid}/private/contact": {
+      "schema": { "$ref": "#/entities/PrivateContact" },
+      "description": "Private contact preferences isolated per user"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator role membership records"
+    },
+    "/pet_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/PetCategory" },
+      "description": "Catalog categories for Adopt Me pets"
+    },
+    "/pets/{petId}": {
+      "schema": { "$ref": "#/entities/Pet" },
+      "description": "Structured pet database catalog"
+    },
+    "/pet_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/PetSubmission" },
+      "description": "Customer pet submissions"
+    },
+    "/pet_submissions/{submissionId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/SubmissionPet" },
+      "description": "Selected pets inside each submission"
+    },
+    "/pet_submissions/{submissionId}/images/{imageId}": {
+      "schema": { "$ref": "#/entities/SubmissionImage" },
+      "description": "Uploaded screenshot metadata per submission"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support tickets tied to submissions"
+    },
+    "/support_tickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TicketMessage" },
+      "description": "Two-way message thread per support ticket"
+    },
+    "/support_tickets/{ticketId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/TicketAttachment" },
+      "description": "Screenshot metadata attached to a ticket"
+    },
+    "/support_tickets/{ticketId}/admin_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/AdminNote" },
+      "description": "Internal admin-only notes per ticket"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app user notifications"
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Recent platform activity logs for admin view"
+    }
+  }
+}

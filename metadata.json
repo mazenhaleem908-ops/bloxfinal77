@@ -1,0 +1,6 @@
+{
+  "name": "Bloxistar",
+  "description": "Adopt Me pet submission, collection showcase, and two-way support ticket platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

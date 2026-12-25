@@ -1,0 +1,633 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitive helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == 'mazenhaleem908@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin();
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts == request.time;
+    }
+
+    function isValidStatus(s) {
+      return s in ['New', 'Under Review', 'Waiting for Customer', 'In Discussion', 'Resolved', 'Closed'];
+    }
+
+    function isValidRarity(r) {
+      return r in ['Common', 'Uncommon', 'Rare', 'Ultra-Rare', 'Legendary'];
+    }
+
+    function isValidAccent(c) {
+      return c in ['purple', 'pink', 'blue', 'yellow', 'mint'];
+    }
+
+    function isValidPotion(p) {
+      return p in ['Normal', 'Fly', 'Ride', 'Fly Ride'];
+    }
+
+    function isValidNeon(n) {
+      return n in ['Normal', 'Neon', 'Mega Neon'];
+    }
+
+    function isValidAge(a) {
+      return a in ['Newborn', 'Junior', 'Pre-Teen', 'Teen', 'Post-Teen', 'Full Grown', 'Reborn', 'Twinkle', 'Sparkle', 'Flare', 'Sunshine', 'Luminous'];
+    }
+
+    function isValidAvailability(a) {
+      return a in ['Accepting', 'High Demand', 'Paused'];
+    }
+
+    function isValidContactPref(p) {
+      return p in ['ticket', 'email', 'both'];
+    }
+
+    function isValidPriority(p) {
+      return p in ['Low', 'Normal', 'High', 'Urgent'];
+    }
+
+    function isValidImageUrl(url) {
+      return url is string && url.size() <= 500 && (
+        url == '' ||
+        url.matches('^/api/uploads/[a-zA-Z0-9_\\-]+\\.(png|jpg|jpeg|webp)$') ||
+        url.matches('^/src/assets/images/[a-zA-Z0-9_\\-]+\\.(png|jpg|jpeg|webp)$') ||
+        url.matches('^https://.*')
+      );
+    }
+
+    function isUploadUrl(url) {
+      return url is string && url.size() <= 300 && url.matches('^/api/uploads/[a-zA-Z0-9_\\-]+\\.(png|jpg|jpeg|webp)$');
+    }
+
+    // Validation Blueprints
+    function isValidProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'robloxUsername', 'avatarUrl', 'role', 'bio', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.role in ['user', 'admin'] &&
+        isValidOptionalString(data, 'robloxUsername', 40) &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        isValidOptionalString(data, 'bio', 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data) {
+      return data.keys().hasAll(['uid', 'email', 'notifyByEmail', 'notifyByTicket', 'preferredContact', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'notifyByEmail', 'notifyByTicket', 'preferredContact', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() <= 160 &&
+        data.notifyByEmail is bool &&
+        data.notifyByTicket is bool &&
+        isValidContactPref(data.preferredContact) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'colorKey', 'sortOrder']) &&
+        data.keys().hasOnly(['id', 'name', 'description', 'colorKey', 'sortOrder']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        isValidOptionalString(data, 'description', 240) &&
+        isValidAccent(data.colorKey) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000;
+    }
+
+    function isValidRefValue(data, key) {
+      return !(key in data) || (data[key] is number && data[key] >= 0 && data[key] <= 100000);
+    }
+
+    function isValidPet(data) {
+      return data.keys().hasAll(['name', 'rarity', 'categoryId', 'accentColor', 'availableAttributes', 'isPopular', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'rarity', 'categoryId', 'imageUrl', 'svgKey', 'accentColor', 'availableAttributes', 'isPopular', 'active', 'value', 'valueNoPot', 'valueNeon', 'valueMega', 'availability', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        isValidRarity(data.rarity) &&
+        isValidId(data.categoryId) &&
+        isValidOptionalString(data, 'imageUrl', 500) &&
+        (!('imageUrl' in data) || isValidImageUrl(data.imageUrl)) &&
+        isValidOptionalString(data, 'svgKey', 64) &&
+        isValidAccent(data.accentColor) &&
+        data.availableAttributes is list && data.availableAttributes.size() <= 10 &&
+        (data.availableAttributes.size() == 0 || data.availableAttributes[0] is string) &&
+        data.isPopular is bool &&
+        data.active is bool &&
+        isValidRefValue(data, 'value') &&
+        isValidRefValue(data, 'valueNoPot') &&
+        isValidRefValue(data, 'valueNeon') &&
+        isValidRefValue(data, 'valueMega') &&
+        (!('availability' in data) || isValidAvailability(data.availability)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['petId', 'petName', 'rarity', 'accentColor', 'potion', 'neonType', 'age', 'quantity', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['petId', 'petName', 'rarity', 'imageUrl', 'svgKey', 'accentColor', 'potion', 'neonType', 'age', 'quantity', 'status', 'sourceRequestNumber', 'referenceValue', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidId(data.petId) &&
+        data.petName is string && data.petName.size() >= 1 && data.petName.size() <= 80 &&
+        isValidRarity(data.rarity) &&
+        isValidOptionalString(data, 'imageUrl', 500) &&
+        (!('imageUrl' in data) || isValidImageUrl(data.imageUrl)) &&
+        isValidOptionalString(data, 'svgKey', 64) &&
+        isValidAccent(data.accentColor) &&
+        isValidPotion(data.potion) &&
+        isValidNeon(data.neonType) &&
+        isValidAge(data.age) &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 999 &&
+        data.status in ['In Stock', 'Reserved', 'Completed', 'Hold'] &&
+        isValidOptionalString(data, 'sourceRequestNumber', 32) &&
+        isValidRefValue(data, 'referenceValue') &&
+        isValidOptionalString(data, 'notes', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll(['requestNumber', 'ownerId', 'ownerName', 'robloxUsername', 'status', 'totalPets', 'contactPreference', 'notes', 'ticketId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['requestNumber', 'ownerId', 'ownerName', 'robloxUsername', 'status', 'totalPets', 'contactPreference', 'notes', 'ticketId', 'createdAt', 'updatedAt']) &&
+        data.requestNumber is string && data.requestNumber.size() <= 32 && data.requestNumber.matches('^BLX-[A-Z0-9]+$') &&
+        isValidId(data.ownerId) &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.robloxUsername is string && data.robloxUsername.size() <= 40 &&
+        isValidStatus(data.status) &&
+        data.totalPets is number && data.totalPets >= 1 && data.totalPets <= 500 &&
+        isValidContactPref(data.contactPreference) &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        isValidId(data.ticketId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubmissionPet(data) {
+      return data.keys().hasAll(['ownerId', 'petId', 'petName', 'rarity', 'categoryId', 'accentColor', 'potion', 'neonType', 'age', 'slotIndex', 'pageIndex', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'petId', 'petName', 'rarity', 'categoryId', 'imageUrl', 'svgKey', 'accentColor', 'potion', 'neonType', 'age', 'slotIndex', 'pageIndex', 'createdAt']) &&
+        isValidId(data.ownerId) &&
+        isValidId(data.petId) &&
+        data.petName is string && data.petName.size() >= 1 && data.petName.size() <= 80 &&
+        isValidRarity(data.rarity) &&
+        isValidId(data.categoryId) &&
+        isValidOptionalString(data, 'imageUrl', 500) &&
+        (!('imageUrl' in data) || isValidImageUrl(data.imageUrl)) &&
+        isValidOptionalString(data, 'svgKey', 64) &&
+        isValidAccent(data.accentColor) &&
+        isValidPotion(data.potion) &&
+        isValidNeon(data.neonType) &&
+        isValidAge(data.age) &&
+        data.slotIndex is number && data.slotIndex >= 0 && data.slotIndex <= 499 &&
+        data.pageIndex is number && data.pageIndex >= 0 && data.pageIndex <= 55 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSubmissionImage(data) {
+      return data.keys().hasAll(['ownerId', 'fileName', 'url', 'mimeType', 'sizeBytes', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'fileName', 'url', 'mimeType', 'sizeBytes', 'createdAt']) &&
+        isValidId(data.ownerId) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120 &&
+        isUploadUrl(data.url) &&
+        data.mimeType in ['image/png', 'image/jpeg', 'image/webp'] &&
+        data.sizeBytes is number && data.sizeBytes > 0 && data.sizeBytes <= 4500000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTicket(data) {
+      return data.keys().hasAll(['ticketNumber', 'submissionId', 'requestNumber', 'ownerId', 'ownerName', 'robloxUsername', 'subject', 'status', 'priority', 'assignedTo', 'totalPets', 'lastMessagePreview', 'lastMessageBy', 'unreadByAdmin', 'unreadByUser', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketNumber', 'submissionId', 'requestNumber', 'ownerId', 'ownerName', 'robloxUsername', 'subject', 'status', 'priority', 'assignedTo', 'totalPets', 'lastMessagePreview', 'lastMessageBy', 'unreadByAdmin', 'unreadByUser', 'createdAt', 'updatedAt']) &&
+        data.ticketNumber is string && data.ticketNumber.size() <= 32 && data.ticketNumber.matches('^TKT-[A-Z0-9]+$') &&
+        isValidId(data.submissionId) &&
+        data.requestNumber is string && data.requestNumber.size() <= 32 && data.requestNumber.matches('^BLX-[A-Z0-9]+$') &&
+        isValidId(data.ownerId) &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.robloxUsername is string && data.robloxUsername.size() <= 40 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 140 &&
+        isValidStatus(data.status) &&
+        isValidPriority(data.priority) &&
+        data.assignedTo is string && data.assignedTo.size() <= 80 &&
+        data.totalPets is number && data.totalPets >= 1 && data.totalPets <= 500 &&
+        data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200 &&
+        data.lastMessageBy in ['user', 'admin'] &&
+        data.unreadByAdmin is bool &&
+        data.unreadByUser is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTicketMessage(data) {
+      return data.keys().hasAll(['ticketId', 'senderId', 'senderName', 'senderRole', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['ticketId', 'senderId', 'senderName', 'senderRole', 'body', 'attachmentUrl', 'attachmentName', 'createdAt']) &&
+        isValidId(data.ticketId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.senderRole in ['user', 'admin'] &&
+        data.body is string && data.body.size() <= 2000 &&
+        isValidOptionalString(data, 'attachmentUrl', 300) &&
+        (!('attachmentUrl' in data) || isUploadUrl(data.attachmentUrl)) &&
+        isValidOptionalString(data, 'attachmentName', 120) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTicketAttachment(data) {
+      return data.keys().hasAll(['ticketId', 'ownerId', 'uploadedBy', 'fileName', 'url', 'mimeType', 'sizeBytes', 'createdAt']) &&
+        data.keys().hasOnly(['ticketId', 'ownerId', 'uploadedBy', 'fileName', 'url', 'mimeType', 'sizeBytes', 'createdAt']) &&
+        isValidId(data.ticketId) &&
+        isValidId(data.ownerId) &&
+        isValidId(data.uploadedBy) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120 &&
+        isUploadUrl(data.url) &&
+        data.mimeType in ['image/png', 'image/jpeg', 'image/webp'] &&
+        data.sizeBytes is number && data.sizeBytes > 0 && data.sizeBytes <= 4500000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminNote(data) {
+      return data.keys().hasAll(['ticketId', 'authorId', 'authorName', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['ticketId', 'authorId', 'authorName', 'content', 'createdAt']) &&
+        isValidId(data.ticketId) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 1500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['recipientId', 'type', 'title', 'message', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['recipientId', 'type', 'title', 'message', 'referenceId', 'isRead', 'createdAt']) &&
+        isValidId(data.recipientId) &&
+        data.type in ['request_submitted', 'admin_replied', 'status_changed', 'new_message', 'info_requested', 'ticket_resolved'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        isValidOptionalString(data, 'referenceId', 128) &&
+        data.isRead is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['actorId', 'actorName', 'action', 'entityType', 'entityId', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['actorId', 'actorName', 'action', 'entityType', 'entityId', 'summary', 'createdAt']) &&
+        isValidId(data.actorId) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 64 &&
+        data.entityType in ['submission', 'ticket', 'pet', 'category', 'profile', 'inventory'] &&
+        isValidId(data.entityId) &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+        data.createdAt is timestamp;
+    }
+
+    function isCustomerLog(logId, d) {
+      return (d.action == 'submission_created' && d.entityType == 'submission' &&
+          logId == 'log_' + d.entityId &&
+          !exists(/databases/$(database)/documents/pet_submissions/$(d.entityId)) &&
+          getAfter(/databases/$(database)/documents/pet_submissions/$(d.entityId)).data.ownerId == request.auth.uid) ||
+        (d.action in ['customer_replied', 'ticket_reopened'] && d.entityType == 'ticket' &&
+          getAfter(/databases/$(database)/documents/support_tickets/$(d.entityId)).data.ownerId == request.auth.uid &&
+          getAfter(/databases/$(database)/documents/support_tickets/$(d.entityId)).data.updatedAt == request.time);
+    }
+
+    // Profiles (public-safe fields only)
+    match /profiles/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isVerifiedEmail() && isOwner(uid) &&
+        isValidProfile(incoming()) &&
+        incoming().uid == uid &&
+        incoming().role == (isAdmin() ? incoming().role : 'user') &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(uid) && isVerifiedEmail() && isValidProfile(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt)
+        ) ||
+        (
+          isOwner(uid) &&
+          incoming().uid == existing().uid &&
+          incoming().role == existing().role &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'robloxUsername', 'avatarUrl', 'bio', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+
+      // Isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isValidId(uid) && docId == 'contact' && (isOwner(uid) || isAdmin());
+        allow list: if false;
+        allow create: if isValidId(uid) && docId == 'contact' && isVerifiedEmail() && isOwner(uid) &&
+          isValidPrivateContact(incoming()) &&
+          incoming().uid == uid &&
+          isValidTimestamp(incoming().updatedAt);
+        allow update: if isValidId(uid) && docId == 'contact' && isVerifiedEmail() &&
+          isValidPrivateContact(incoming()) && (isOwner(uid) || isAdmin()) &&
+          incoming().uid == existing().uid &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'notifyByEmail', 'notifyByTicket', 'preferredContact', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // Trusted Admin records
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+
+    // Public Catalog: Pet Categories
+    match /pet_categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming()) && incoming().id == categoryId;
+      allow update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'colorKey', 'sortOrder']);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Public Catalog: Pets
+    match /pets/{petId} {
+      allow get: if isValidId(petId);
+      allow list: if true;
+      allow create: if isValidId(petId) && isAdmin() && isValidPet(incoming()) &&
+        isValidTimestamp(incoming().createdAt) && isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(petId) && isAdmin() && isValidPet(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'rarity', 'categoryId', 'imageUrl', 'svgKey', 'accentColor', 'availableAttributes', 'isPopular', 'active', 'value', 'valueNoPot', 'valueNeon', 'valueMega', 'availability', 'updatedAt']);
+      allow delete: if isValidId(petId) && isAdmin();
+    }
+
+    // Strictly Admin-Only Private Inventory
+    match /private_inventory/{itemId} {
+      allow get: if isValidId(itemId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(itemId) && isAdmin() && isValidInventoryItem(incoming()) &&
+        isValidTimestamp(incoming().createdAt) && isValidTimestamp(incoming().updatedAt);
+      allow update: if isValidId(itemId) && isAdmin() && isValidInventoryItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['petId', 'petName', 'rarity', 'imageUrl', 'svgKey', 'accentColor', 'potion', 'neonType', 'age', 'quantity', 'status', 'sourceRequestNumber', 'referenceValue', 'notes', 'updatedAt']);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Pet Submissions
+    match /pet_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(submissionId) && isVerifiedEmail() &&
+        isValidSubmission(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'New' &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        getAfter(/databases/$(database)/documents/support_tickets/$(incoming().ticketId)).data.ownerId == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/support_tickets/$(incoming().ticketId)).data.submissionId == submissionId;
+      allow update: if isValidId(submissionId) && isVerifiedEmail() && isValidSubmission(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        ) ||
+        (
+          existing().ownerId == request.auth.uid &&
+          existing().status in ['Closed', 'Resolved'] &&
+          incoming().status == 'In Discussion' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(submissionId) && isAdmin();
+
+      // Selected pets subcollection
+      match /items/{itemId} {
+        allow get: if isValidId(submissionId) && isValidId(itemId) && isSignedIn() && (
+          get(/databases/$(database)/documents/pet_submissions/$(submissionId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow list: if isValidId(submissionId) && isSignedIn() && (
+          get(/databases/$(database)/documents/pet_submissions/$(submissionId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow create: if isValidId(submissionId) && isValidId(itemId) && isVerifiedEmail() &&
+          isValidSubmissionPet(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          isValidTimestamp(incoming().createdAt) &&
+          !exists(/databases/$(database)/documents/pet_submissions/$(submissionId));
+        allow update: if false;
+        allow delete: if isValidId(submissionId) && isValidId(itemId) && isAdmin();
+      }
+
+      // Submission images metadata subcollection
+      match /images/{imageId} {
+        allow get: if isValidId(submissionId) && isValidId(imageId) && isSignedIn() && (
+          get(/databases/$(database)/documents/pet_submissions/$(submissionId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow list: if isValidId(submissionId) && isSignedIn() && (
+          get(/databases/$(database)/documents/pet_submissions/$(submissionId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow create: if isValidId(submissionId) && isValidId(imageId) && isVerifiedEmail() &&
+          isValidSubmissionImage(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          isValidTimestamp(incoming().createdAt) &&
+          !exists(/databases/$(database)/documents/pet_submissions/$(submissionId));
+        allow update: if false;
+        allow delete: if isValidId(submissionId) && isValidId(imageId) && isAdmin();
+      }
+    }
+
+    // Support Tickets
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(ticketId) && isVerifiedEmail() &&
+        isValidTicket(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'New' &&
+        incoming().priority == 'Normal' &&
+        incoming().assignedTo == '' &&
+        incoming().lastMessageBy == 'user' &&
+        incoming().unreadByAdmin == true &&
+        incoming().unreadByUser == false &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        getAfter(/databases/$(database)/documents/pet_submissions/$(incoming().submissionId)).data.ownerId == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/pet_submissions/$(incoming().submissionId)).data.ticketId == ticketId;
+      allow update: if isValidId(ticketId) && isVerifiedEmail() && isValidTicket(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().submissionId == existing().submissionId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'priority', 'assignedTo', 'lastMessagePreview', 'lastMessageBy', 'unreadByAdmin', 'unreadByUser', 'updatedAt'])
+        ) ||
+        (
+          existing().ownerId == request.auth.uid &&
+          existing().status != 'Closed' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().submissionId == existing().submissionId &&
+          incoming().priority == existing().priority &&
+          incoming().assignedTo == existing().assignedTo &&
+          incoming().status == existing().status &&
+          incoming().lastMessageBy == 'user' &&
+          incoming().unreadByAdmin == true &&
+          incoming().unreadByUser == false &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'lastMessageBy', 'unreadByAdmin', 'unreadByUser', 'updatedAt'])
+        ) ||
+        (
+          existing().ownerId == request.auth.uid &&
+          existing().status in ['Closed', 'Resolved'] &&
+          incoming().status == 'In Discussion' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().submissionId == existing().submissionId &&
+          incoming().priority == existing().priority &&
+          incoming().assignedTo == existing().assignedTo &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'unreadByAdmin', 'unreadByUser', 'updatedAt'])
+        ) ||
+        (
+          existing().ownerId == request.auth.uid &&
+          incoming().unreadByUser == false &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['unreadByUser', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(ticketId) && isAdmin();
+
+      // Messages subcollection
+      match /messages/{messageId} {
+        allow get: if isValidId(ticketId) && isValidId(messageId) && isSignedIn() && (
+          get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow list: if isValidId(ticketId) && isSignedIn() && (
+          get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow create: if isValidId(ticketId) && isValidId(messageId) && isVerifiedEmail() &&
+          isValidTicketMessage(incoming()) &&
+          incoming().ticketId == ticketId &&
+          incoming().senderId == request.auth.uid &&
+          isValidTimestamp(incoming().createdAt) && (
+            (isAdmin() && incoming().senderRole == 'admin') ||
+            (
+              incoming().senderRole == 'user' &&
+              getAfter(/databases/$(database)/documents/support_tickets/$(ticketId)).data.ownerId == request.auth.uid
+            )
+          );
+        allow update, delete: if false;
+      }
+
+      // Attachments subcollection
+      match /attachments/{attachmentId} {
+        allow get: if isValidId(ticketId) && isValidId(attachmentId) && isSignedIn() && (
+          get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow list: if isValidId(ticketId) && isSignedIn() && (
+          get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow create: if isValidId(ticketId) && isValidId(attachmentId) && isVerifiedEmail() &&
+          isValidTicketAttachment(incoming()) &&
+          incoming().ticketId == ticketId &&
+          incoming().uploadedBy == request.auth.uid &&
+          isValidTimestamp(incoming().createdAt) && (
+            isAdmin() ||
+            getAfter(/databases/$(database)/documents/support_tickets/$(ticketId)).data.ownerId == request.auth.uid
+          );
+        allow update: if false;
+        allow delete: if isValidId(ticketId) && isValidId(attachmentId) && isAdmin();
+      }
+
+      // Private internal Admin Notes (strictly admin only)
+      match /admin_notes/{noteId} {
+        allow get: if isValidId(ticketId) && isValidId(noteId) && isAdmin();
+        allow list: if isValidId(ticketId) && isAdmin();
+        allow create: if isValidId(ticketId) && isValidId(noteId) && isAdmin() &&
+          isValidAdminNote(incoming()) &&
+          incoming().ticketId == ticketId &&
+          incoming().authorId == request.auth.uid &&
+          isValidTimestamp(incoming().createdAt);
+        allow update: if false;
+        allow delete: if isValidId(ticketId) && isValidId(noteId) && isAdmin();
+      }
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (existing().recipientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.recipientId == request.auth.uid || isAdmin());
+      allow create: if isValidId(notificationId) && isVerifiedEmail() &&
+        isValidNotification(incoming()) &&
+        isValidTimestamp(incoming().createdAt) && (
+          isAdmin() ||
+          (incoming().recipientId == request.auth.uid && incoming().type == 'request_submitted')
+        );
+      allow update: if isValidId(notificationId) && isVerifiedEmail() &&
+        isValidNotification(incoming()) &&
+        existing().recipientId == request.auth.uid &&
+        incoming().recipientId == existing().recipientId &&
+        incoming().type == existing().type &&
+        incoming().title == existing().title &&
+        incoming().message == existing().message &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isValidId(notificationId) && isSignedIn() && (existing().recipientId == request.auth.uid || isAdmin());
+    }
+
+    // Activity Logs (admin read only)
+    match /activity_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isVerifiedEmail() &&
+        isValidActivityLog(incoming()) &&
+        incoming().actorId == request.auth.uid &&
+        (isAdmin() || isCustomerLog(logId, incoming())) &&
+        isValidTimestamp(incoming().createdAt);
+      allow update, delete: if false;
+    }
+  }
+}
