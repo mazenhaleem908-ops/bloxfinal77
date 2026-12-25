@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Grid3X3, KeyRound, MessageSquareHeart, Send, Ticket, UserCheck } from 'lucide-react';
-import PETS from '../data/adoptMePets.json';
-import { PetArtwork } from '../components/PetArtwork';
-import type { AccentColor } from '../types';
+import { ChevronDown, Grid3X3, MessageSquareHeart, Send } from 'lucide-react';
 import { FAQ_ITEMS, HERO_BANNER_IMAGE } from '../data/petCatalog';
 import type { AppPage } from '../types';
 
@@ -35,13 +32,6 @@ const HOW_STEPS = [
   },
 ];
 
-const TOP_PETS = [...PETS].sort((a, b) => a.valueRank - b.valueRank).slice(0, 6);
-
-const SAFETY = [
-  { icon: KeyRound, title: 'No password needed', desc: 'We never ask for your Roblox password, cookies or login codes.' },
-  { icon: UserCheck, title: 'Just your username', desc: 'Your public Roblox username is enough to send a request.' },
-  { icon: Ticket, title: 'Private ticket', desc: 'Every request gets its own ticket where you talk to our team.' },
-];
 
 export const HomePage: React.FC<HomePageProps> = ({
   petCount,
@@ -88,34 +78,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
           <img src={HERO_BANNER_IMAGE} alt="Adopt Me pets" referrerPolicy="no-referrer" className="blx-hero-art w-full h-auto max-h-[34svh] lg:max-h-[60svh] object-contain" />
-        </div>
-      </section>
-
-      <section className="blx-reveal max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 text-center">Pets you can send us</h2>
-        <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {TOP_PETS.map((pet) => (
-            <button key={pet.id} type="button" onClick={() => onNavigate('sell')}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 p-4 hover:border-blue-400">
-              <PetArtwork name={pet.name} imageUrl={pet.imageUrl} svgKey={pet.svgKey}
-                accentColor={pet.accentColor as AccentColor} size="lg" />
-              <span className="text-sm font-bold text-slate-900 text-center">{pet.name}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="blx-reveal bg-[#0a2863] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid gap-8 md:grid-cols-3">
-          {SAFETY.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="flex gap-4">
-              <Icon className="w-7 h-7 shrink-0 text-yellow-400" aria-hidden />
-              <div>
-                <h3 className="font-bold">{title}</h3>
-                <p className="mt-1 text-sm text-blue-100">{desc}</p>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 

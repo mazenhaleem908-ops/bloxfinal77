@@ -25,16 +25,40 @@ const ADMIN = 'mazenhaleem908@gmail.com';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 type Fields = Record<string, { stringValue?: string; booleanValue?: boolean }>;
 
+function emailHtml(subject: string, text: string, site: string): string {
+  const body = esc(text).replace(/\n/g, '<br>');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#eef2f9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(text).slice(0, 140)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f9;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(10,40,99,0.12);">
+<tr><td style="background:#0a2863;line-height:0;"><a href="${esc(site)}"><img src="${esc(site)}/email-header.png" width="600" alt="Bloxistar" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>
+<tr><td style="padding:36px 40px 8px;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;">
+<h1 style="margin:0 0 18px;font-size:22px;line-height:1.35;font-weight:800;color:#0b1736;">${esc(subject)}</h1>
+<div style="background:#f6f8fd;border-left:4px solid #facc15;border-radius:10px;padding:18px 20px;font-size:15px;line-height:1.65;color:#334155;">${body}</div>
+</td></tr>
+<tr><td align="center" style="padding:28px 40px 36px;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;">
+<a href="${esc(site)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 34px;border-radius:999px;">Open Bloxistar</a>
+</td></tr>
+<tr><td style="border-top:1px solid #e5e9f2;padding:20px 40px;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#94a3b8;text-align:center;">
+Bloxistar &middot; Adopt Me pet support<br>We never ask for your Roblox password, cookies or login codes.
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+}
+
 async function sendMail(to: string, subject: string, text: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!key || !from) { console.error('Set RESEND_API_KEY and RESEND_FROM_EMAIL'); return false; }
-  const link = process.env.APP_URL || '';
+  const site = (process.env.APP_URL || 'https://www.bloxistar.com').replace(/\/+$/, '');
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: `Bloxistar <${from}>`, to: [to], subject,
-      html: `<div style="font-family:Arial;padding:24px"><h2 style="color:#2563eb">${esc(subject)}</h2><p style="white-space:pre-wrap">${esc(text)}</p>${link ? `<p><a href="${esc(link)}">Open Bloxistar</a></p>` : ''}</div>` }),
+    body: JSON.stringify({ from: `Bloxistar <${from}>`, to: [to], subject, text: `${subject}\n\n${text}\n\n${site}`,
+      html: emailHtml(subject, text, site) }),
   });
   if (!r.ok) console.error('Resend failed', r.status, await r.text());
   return r.ok;
